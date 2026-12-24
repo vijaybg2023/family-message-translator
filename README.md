@@ -9,12 +9,14 @@ This project is an entry for the Sarvam AI Year-End Hackathon track "Call Family
 - The sender is most comfortable speaking English and wants the message to sound natural, not like a formal notice.
 - The relative is most comfortable in an Indian language and should not need an account, a password, or technical steps. Their screen has one large play button and one large reply button, labelled in their language.
 
+A private hosted preview still requires a Grok Bot sign-in, so a relative cannot open a share link until a later public version.
+
 ## What it does
 
 1. The sender records up to 30 seconds of English in the browser and picks the relative's language. Malayalam is the default.
 2. The app transcribes the recording, translates it, and prepares spoken audio. The sender can read the text and play the translation before sharing.
-3. The sender gets a hard-to-guess link. The relative opens it with no sign-in.
-4. The relative plays the message and records a spoken reply.
+3. The sender gets a hard-to-guess link. The relative screen is meant to open with no extra account of its own.
+4. The relative plays the message, then records a spoken reply, then sends it. The next step is shown in their language.
 5. The sender can play the original reply, read the English translation, read a short summary, and see questions to ask on the next call.
 6. The sender can delete the message. Recordings, transcripts, and replies are kept for 7 days and then deleted.
 
@@ -62,6 +64,7 @@ The free Sarvam credit is small, so live mode:
 - Stores the transcript, translation, speech, and reply summary, and does not call Sarvam again for the same message or reply.
 - Allows one reply per shared message.
 - Limits how many credit-spending uploads one server will accept in a day, and how many one visitor can start in an hour.
+- Lets the owner run a live self-test with a few very short clips. A passing check can run once a day. A failed check can be retried once after an hour. Later clicks return the saved result and do not call Sarvam again.
 
 ## Privacy
 
@@ -69,20 +72,21 @@ The free Sarvam credit is small, so live mode:
 - The sender's phone keeps a separate secret, so only that sender can read replies or delete the message.
 - The relative link can play the translated message and send one reply. It cannot delete the message or open the sender's summary.
 - Recordings are kept for 7 days, then deleted. The sender can delete a message immediately.
+- Preview and production data are stored separately.
 
 ## Architecture
 
 ```text
 Browser (sender)                 Server                         Sarvam
 ----------------                 ------                         ------
-Record English  ---------------> Save audio
+Record English  ---------------> Save audio in Postgres
                                  Saaras saaras:v4  -----------> transcript
                                  Mayura mayura:v1  -----------> translation
                                  Bulbul v4 Flash   -----------> spoken audio
 Show text and play  <----------- stored result
 Create share link   -----------> unguessable token
 
-Browser (relative, no sign-in)
+Browser (relative)
 Play spoken audio   <----------- stored Bulbul audio
 Record reply        -----------> Saaras, then Mayura to English
                                  Sarvam 105B summary and questions
@@ -92,7 +96,9 @@ Play original reply, read translation, summary, and questions
 Delete message      -----------> remove audio and records
 ```
 
-Local data lives in `data/`, which is gitignored. The JSON store and audio files stay on the server running the app.
+Messages, audio bytes, usage limits, the owner record, and self-test results live in Postgres. The published host sets `DATABASE_URL`. Local development uses PGlite and does not need a separate database install. Disk files are not used for recordings, because hosted restarts discard local files.
+
+Recording length is checked in the app from the audio bytes. WAV, MP4, and WebM durations are read directly. If a file cannot be parsed, the browser duration is accepted only when it is 30 seconds or shorter. The host does not need `ffprobe`.
 
 ## Setup from a fresh clone
 
@@ -114,9 +120,13 @@ SARVAM_API_KEY=your_key_here
 
 Leave the value empty to stay in demo mode. Restart the dev server after changing `.env`.
 
-`ffprobe` from FFmpeg is used to check recording length. If it is not installed, the app falls back to the duration reported by the browser.
+On a published app, enter `SARVAM_API_KEY` in the app secrets form. Do not put the key in the repository.
 
 Microphone access needs a secure context: `localhost` or HTTPS. iPhone Safari usually records `audio/mp4`. Android Chrome usually records `audio/webm`. Saaras REST accepts both.
+
+## Owner self-test
+
+Open `/self-test` after signing in. The first signed-in person becomes the owner for that preview or production stage. The check uses short clips for English to Malayalam, then a Malayalam reply back to English with a summary. Each Sarvam product shows pass, fail, or skipped, plus the error text. The API key is never returned or logged. In demo mode the check explains that live calls need the key, and it does not pretend the products passed.
 
 ## Tests
 
@@ -124,7 +134,7 @@ Microphone access needs a secure context: `localhost` or HTTPS. iPhone Safari us
 npm test
 ```
 
-The tests mock Sarvam HTTP responses in the documented shapes for speech to text, translation, text to speech, and chat completions. They also check that demo mode does not call Sarvam and that a finished message is not processed twice.
+The tests mock Sarvam HTTP responses in the documented shapes for speech to text, translation, text to speech, and chat completions. They also check that demo mode does not call Sarvam, that a finished message is not processed twice, that recording length can be checked without `ffprobe`, and that a live self-test cannot be repeated to spend more credits.
 
 Production build:
 
