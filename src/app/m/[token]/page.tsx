@@ -129,11 +129,11 @@ export default function RelativePage() {
         <p className="banner live">{copy.sent}</p>
       ) : (
         <>
-          <ol className="steps">
+          <ul className="steps">
             <li className={!heard ? "current" : "done"}>{copy.stepListen}</li>
             <li className={heard && !draft ? "current" : draft ? "done" : ""}>{copy.stepRecord}</li>
             <li className={draft ? "current" : ""}>{copy.stepSend}</li>
-          </ol>
+          </ul>
           <p className="next-step" role="status">
             {nextStep}
           </p>
