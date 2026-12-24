@@ -137,3 +137,23 @@ ul { margin: 0 0 12px; padding-left: 1.2rem; }
 .status { min-height: 1.4em; }
 
 a { color: var(--accent); }
+
+.steps {
+  margin: 0 0 12px;
+  padding-left: 1.2rem;
+}
+
+.steps li { margin: 0 0 6px; color: var(--muted); }
+.steps li.current { color: var(--ink); font-weight: 750; }
+.steps li.done { color: var(--accent); }
+
+.next-step {
+  font-size: 1.15rem;
+  font-weight: 750;
+  background: #eef6f1;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.checklist { list-style: none; padding: 0; }
+.checklist li { margin: 0 0 10px; }

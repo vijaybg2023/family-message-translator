@@ -24,6 +24,14 @@ export type RelativeCopy = {
   listenFirst: string;
   privacy: string;
   recordingLimit: string;
+  stepListen: string;
+  stepRecord: string;
+  stepSend: string;
+  nextListen: string;
+  nextRecord: string;
+  nextSend: string;
+  demoSample: string;
+  demoSampleHint: string;
 };
 
 export type Language = {
@@ -69,6 +77,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "ആദ്യം സന്ദേശം കേൾക്കുക",
       privacy: "ഈ ലിങ്ക് 7 ദിവസം മാത്രം പ്രവർത്തിക്കും.",
       recordingLimit: "റെക്കോർഡിംഗ് 30 സെക്കൻഡിൽ നിർത്തും.",
+      stepListen: "1. സന്ദേശം കേൾക്കുക",
+      stepRecord: "2. മറുപടി പറയുക",
+      stepSend: "3. മറുപടി അയയ്ക്കുക",
+      nextListen: "അടുത്തത്: മുകളിലെ വലിയ ബട്ടൺ അമർത്തി സന്ദേശം കേൾക്കുക.",
+      nextRecord: "അടുത്തത്: മറുപടി പറയുക അമർത്തി സംസാരിക്കുക.",
+      nextSend: "അടുത്തത്: മറുപടി അയയ്ക്കുക അമർത്തുക.",
+      demoSample: "സാമ്പിൾ മറുപടി ഉപയോഗിക്കുക",
+      demoSampleHint: "ഇത് ഡെമോ മാത്രം. ഇത് നിങ്ങളുടെ ശബ്ദമല്ല.",
     },
     demoOutbound:
       "ഞാൻ സുരക്ഷിതമായി വീട്ടിലെത്തി. സമയത്ത് ഭക്ഷണം കഴിക്കണേ. ഞായറാഴ്ച ഞാൻ വിളിക്കാം.",
@@ -95,6 +111,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "पहले संदेश सुनें",
       privacy: "यह लिंक 7 दिन तक चलेगा।",
       recordingLimit: "रिकॉर्डिंग 30 सेकंड पर रुक जाएगी।",
+      stepListen: "1. संदेश सुनें",
+      stepRecord: "2. जवाब बोलें",
+      stepSend: "3. जवाब भेजें",
+      nextListen: "अगला कदम: ऊपर वाला बड़ा बटन दबाकर संदेश सुनें।",
+      nextRecord: "अगला कदम: जवाब बोलें दबाकर बोलें।",
+      nextSend: "अगला कदम: जवाब भेजें दबाएँ।",
+      demoSample: "नमूना जवाब इस्तेमाल करें",
+      demoSampleHint: "यह केवल डेमो है। यह आपकी आवाज़ नहीं है।",
     },
     demoOutbound:
       "मैं सुरक्षित घर पहुँच गया हूँ। समय पर खाना खाइए। मैं रविवार को फ़ोन करूँगा।",
@@ -121,6 +145,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "முதலில் செய்தியைக் கேளுங்கள்",
       privacy: "இந்த இணைப்பு 7 நாட்கள் மட்டும் இயங்கும்.",
       recordingLimit: "பதிவு 30 வினாடியில் நிற்கும்.",
+      stepListen: "1. செய்தியைக் கேளுங்கள்",
+      stepRecord: "2. பதில் பேசுங்கள்",
+      stepSend: "3. பதிலை அனுப்புங்கள்",
+      nextListen: "அடுத்தது: மேலே உள்ள பெரிய பொத்தானை அழுத்தி செய்தியைக் கேளுங்கள்.",
+      nextRecord: "அடுத்தது: பதில் பேசுங்கள் அழுத்தி பேசுங்கள்.",
+      nextSend: "அடுத்தது: பதிலை அனுப்புங்கள் அழுத்துங்கள்.",
+      demoSample: "மாதிரி பதிலைப் பயன்படுத்துங்கள்",
+      demoSampleHint: "இது டெமோ மட்டும். இது உங்கள் குரல் அல்ல.",
     },
     demoOutbound:
       "நான் பாதுகாப்பாக வீடு வந்துவிட்டேன். சரியான நேரத்தில் சாப்பிடுங்கள். ஞாயிற்றுக்கிழமை அழைக்கிறேன்.",
@@ -147,6 +179,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "ముందు సందేశం వినండి",
       privacy: "ఈ లింక్ 7 రోజులు మాత్రమే పనిచేస్తుంది.",
       recordingLimit: "రికార్డింగ్ 30 సెకన్లకు ఆగుతుంది.",
+      stepListen: "1. సందేశం వినండి",
+      stepRecord: "2. సమాధానం చెప్పండి",
+      stepSend: "3. సమాధానం పంపండి",
+      nextListen: "తర్వాత: పైన ఉన్న పెద్ద బటన్ నొక్కి సందేశం వినండి.",
+      nextRecord: "తర్వాత: సమాధానం చెప్పండి నొక్కి మాట్లాడండి.",
+      nextSend: "తర్వాత: సమాధానం పంపండి నొక్కండి.",
+      demoSample: "నమూనా సమాధానం వాడండి",
+      demoSampleHint: "ఇది డెమో మాత్రమే. ఇది మీ గొంతు కాదు.",
     },
     demoOutbound:
       "నేను క్షేమంగా ఇంటికి చేరాను. సమయానికి భోజనం చేయండి. ఆదివారం ఫోన్ చేస్తాను.",
@@ -173,6 +213,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "ಮೊದಲು ಸಂದೇಶ ಕೇಳಿ",
       privacy: "ಈ ಲಿಂಕ್ 7 ದಿನ ಮಾತ್ರ ಕೆಲಸ ಮಾಡುತ್ತದೆ.",
       recordingLimit: "ರೆಕಾರ್ಡಿಂಗ್ 30 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ನಿಲ್ಲುತ್ತದೆ.",
+      stepListen: "1. ಸಂದೇಶ ಕೇಳಿ",
+      stepRecord: "2. ಉತ್ತರ ಹೇಳಿ",
+      stepSend: "3. ಉತ್ತರ ಕಳುಹಿಸಿ",
+      nextListen: "ಮುಂದೆ: ಮೇಲಿನ ದೊಡ್ಡ ಗುಂಡಿ ಒತ್ತಿ ಸಂದೇಶ ಕೇಳಿ.",
+      nextRecord: "ಮುಂದೆ: ಉತ್ತರ ಹೇಳಿ ಒತ್ತಿ ಮಾತನಾಡಿ.",
+      nextSend: "ಮುಂದೆ: ಉತ್ತರ ಕಳುಹಿಸಿ ಒತ್ತಿ.",
+      demoSample: "ಮಾದರಿ ಉತ್ತರ ಬಳಸಿ",
+      demoSampleHint: "ಇದು ಡೆಮೊ ಮಾತ್ರ. ಇದು ನಿಮ್ಮ ಧ್ವನಿ ಅಲ್ಲ.",
     },
     demoOutbound:
       "ನಾನು ಸುರಕ್ಷಿತವಾಗಿ ಮನೆ ತಲುಪಿದ್ದೇನೆ. ಸಮಯಕ್ಕೆ ಊಟ ಮಾಡಿ. ಭಾನುವಾರ ಕರೆ ಮಾಡುತ್ತೇನೆ.",
@@ -199,6 +247,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "আগে বার্তা শুনুন",
       privacy: "এই লিঙ্ক ৭ দিন চলবে।",
       recordingLimit: "রেকর্ডিং ৩০ সেকেন্ডে থেমে যাবে।",
+      stepListen: "১. বার্তা শুনুন",
+      stepRecord: "২. উত্তর বলুন",
+      stepSend: "৩. উত্তর পাঠান",
+      nextListen: "পরের ধাপ: উপরের বড় বোতাম চেপে বার্তা শুনুন।",
+      nextRecord: "পরের ধাপ: উত্তর বলুন চেপে কথা বলুন।",
+      nextSend: "পরের ধাপ: উত্তর পাঠান চাপুন।",
+      demoSample: "নমুনা উত্তর ব্যবহার করুন",
+      demoSampleHint: "এটি শুধু ডেমো। এটি আপনার কণ্ঠ নয়।",
     },
     demoOutbound:
       "আমি নিরাপদে বাড়ি পৌঁছেছি। সময়মতো খাবার খান। রবিবার ফোন করব।",
@@ -225,6 +281,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "आधी संदेश ऐका",
       privacy: "ही लिंक ७ दिवस चालेल.",
       recordingLimit: "रेकॉर्डिंग ३० सेकंदांनी थांबेल.",
+      stepListen: "१. संदेश ऐका",
+      stepRecord: "२. उत्तर बोला",
+      stepSend: "३. उत्तर पाठवा",
+      nextListen: "पुढे: वरचे मोठे बटण दाबून संदेश ऐका.",
+      nextRecord: "पुढे: उत्तर बोला दाबून बोला.",
+      nextSend: "पुढे: उत्तर पाठवा दाबा.",
+      demoSample: "नमुना उत्तर वापरा",
+      demoSampleHint: "हे फक्त डेमो आहे. हा तुमचा आवाज नाही.",
     },
     demoOutbound:
       "मी सुरक्षित घरी पोहोचलो आहे. वेळेवर जेवा. मी रविवारी फोन करेन.",
@@ -251,6 +315,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "પહેલા સંદેશ સાંભળો",
       privacy: "આ લિંક ૭ દિવસ ચાલશે.",
       recordingLimit: "રેકોર્ડિંગ ૩૦ સેકન્ડે અટકશે.",
+      stepListen: "૧. સંદેશ સાંભળો",
+      stepRecord: "૨. જવાબ બોલો",
+      stepSend: "૩. જવાબ મોકલો",
+      nextListen: "પછી: ઉપરનું મોટું બટન દબાવીને સંદેશ સાંભળો.",
+      nextRecord: "પછી: જવાબ બોલો દબાવીને બોલો.",
+      nextSend: "પછી: જવાબ મોકલો દબાવો.",
+      demoSample: "નમૂના જવાબ વાપરો",
+      demoSampleHint: "આ ફક્ત ડેમો છે. આ તમારો અવાજ નથી.",
     },
     demoOutbound:
       "હું સુરક્ષિત રીતે ઘરે પહોંચી ગયો છું. સમયસર જમજો. હું રવિવારે ફોન કરીશ.",
@@ -277,6 +349,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "ਪਹਿਲਾਂ ਸੁਨੇਹਾ ਸੁਣੋ",
       privacy: "ਇਹ ਲਿੰਕ 7 ਦਿਨ ਚੱਲੇਗਾ।",
       recordingLimit: "ਰਿਕਾਰਡਿੰਗ 30 ਸਕਿੰਟਾਂ ਤੇ ਰੁਕ ਜਾਵੇਗੀ।",
+      stepListen: "1. ਸੁਨੇਹਾ ਸੁਣੋ",
+      stepRecord: "2. ਜਵਾਬ ਬੋਲੋ",
+      stepSend: "3. ਜਵਾਬ ਭੇਜੋ",
+      nextListen: "ਅਗਲਾ ਕਦਮ: ਉੱਪਰ ਵਾਲਾ ਵੱਡਾ ਬਟਨ ਦਬਾ ਕੇ ਸੁਨੇਹਾ ਸੁਣੋ।",
+      nextRecord: "ਅਗਲਾ ਕਦਮ: ਜਵਾਬ ਬੋਲੋ ਦਬਾ ਕੇ ਬੋਲੋ।",
+      nextSend: "ਅਗਲਾ ਕਦਮ: ਜਵਾਬ ਭੇਜੋ ਦਬਾਓ।",
+      demoSample: "ਨਮੂਨਾ ਜਵਾਬ ਵਰਤੋ",
+      demoSampleHint: "ਇਹ ਸਿਰਫ਼ ਡੈਮੋ ਹੈ। ਇਹ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ।",
     },
     demoOutbound:
       "ਮੈਂ ਸੁਰੱਖਿਅਤ ਘਰ ਪਹੁੰਚ ਗਿਆ ਹਾਂ। ਸਮੇਂ ਸਿਰ ਖਾਣਾ ਖਾਓ। ਮੈਂ ਐਤਵਾਰ ਨੂੰ ਫ਼ੋਨ ਕਰਾਂਗਾ।",
@@ -303,6 +383,14 @@ export const LANGUAGES: Language[] = [
       listenFirst: "ପ୍ରଥମେ ବାର୍ତ୍ତା ଶୁଣନ୍ତୁ",
       privacy: "ଏହି ଲିଙ୍କ ୭ ଦିନ ଚାଲିବ।",
       recordingLimit: "ରେକର୍ଡିଂ ୩୦ ସେକେଣ୍ଡରେ ବନ୍ଦ ହେବ।",
+      stepListen: "୧. ବାର୍ତ୍ତା ଶୁଣନ୍ତୁ",
+      stepRecord: "୨. ଉତ୍ତର କୁହନ୍ତୁ",
+      stepSend: "୩. ଉତ୍ତର ପଠାନ୍ତୁ",
+      nextListen: "ପରବର୍ତ୍ତୀ: ଉପର ବଡ଼ ବଟନ୍ ଦବାଇ ବାର୍ତ୍ତା ଶୁଣନ୍ତୁ।",
+      nextRecord: "ପରବର୍ତ୍ତୀ: ଉତ୍ତର କୁହନ୍ତୁ ଦବାଇ କୁହନ୍ତୁ।",
+      nextSend: "ପରବର୍ତ୍ତୀ: ଉତ୍ତର ପଠାନ୍ତୁ ଦବାନ୍ତୁ।",
+      demoSample: "ନମୁନା ଉତ୍ତର ବ୍ୟବହାର କରନ୍ତୁ",
+      demoSampleHint: "ଏହା କେବଳ ଡେମୋ। ଏହା ଆପଣଙ୍କ ସ୍ୱର ନୁହେଁ।",
     },
     demoOutbound:
       "ମୁଁ ନିରାପଦରେ ଘରେ ପହଞ୍ଛିଛି। ସମୟରେ ଖାଆନ୍ତୁ। ମୁଁ ରବିବାର ଫୋନ କରିବି।",
