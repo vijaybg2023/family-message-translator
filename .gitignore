@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# next
+.next/
+out/
+
+# env and secrets
+.env
+.env.local
+.env.*.local
+
+# local message store and recordings
+data/*
+!data/.gitkeep
+
+# logs and coverage
+npm-debug.log*
+coverage/
+*.tsbuildinfo
+
+# os
+.DS_Store
