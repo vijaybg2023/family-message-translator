@@ -243,7 +243,7 @@ export default function SenderPage() {
             </button>
           ) : (
             <>
-              <p>Share this hard-to-guess link. No sign-in is needed.</p>
+              <p>Share this hard-to-guess link. On this private preview, a sign-in is still required, so a relative cannot open it yet.</p>
               <p className="linkbox">{shareUrl}</p>
               <button
                 type="button"
@@ -328,6 +328,9 @@ export default function SenderPage() {
 
       <p className="muted small">
         Voice messages are private. The share link is long and hard to guess. Recordings are kept for {status?.retentionDays ?? 7} days.
+      </p>
+      <p className="small">
+        <a href="/self-test">Owner check for the live Sarvam path</a>
       </p>
       {error ? <p role="alert">{error}</p> : null}
     </main>

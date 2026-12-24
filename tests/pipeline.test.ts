@@ -1,46 +1,36 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetLocalDbForTests } from "../src/lib/db";
 import { silentWav } from "../src/lib/demo-audio";
 import { processOutbound, processReply } from "../src/lib/pipeline";
 import { createSarvamClient } from "../src/lib/sarvam";
-import { expiryFrom, hashSecret, mutateStore, newToken, saveAudioFile } from "../src/lib/store";
-
-let tempDir = "";
+import { expiryFrom, hashSecret, insertMessage, newToken, saveAudioFile, updateMessage } from "../src/lib/store";
 
 beforeEach(async () => {
-  tempDir = await mkdtemp(path.join(os.tmpdir(), "fmt-test-"));
-  process.env.DATA_DIR = tempDir;
   delete process.env.SARVAM_API_KEY;
-});
-
-afterEach(async () => {
-  await rm(tempDir, { recursive: true, force: true });
+  await resetLocalDbForTests();
 });
 
 async function seedMessage() {
   const id = newToken();
   const file = `${id}-original.wav`;
-  await saveAudioFile(file, silentWav(900));
-  await mutateStore((store) => {
-    store.messages.push({
-      id,
-      clientMessageId: "client-message-1",
-      shareToken: newToken(),
-      senderSecretHash: hashSecret("secret"),
-      createdAt: new Date().toISOString(),
-      expiresAt: expiryFrom(),
-      language: "ml-IN",
-      mode: "demo",
-      status: "recorded",
-      originalAudio: { file, mimeType: "audio/wav", durationMs: 900 },
-      transcript: null,
-      translation: null,
-      spokenAudio: null,
-      spokenSource: null,
-      reply: null,
-    });
+  await saveAudioFile(file, silentWav(900), "audio/wav", "production");
+  await insertMessage({
+    id,
+    stage: "production",
+    clientMessageId: `client-${id.slice(0, 12)}`,
+    shareToken: newToken(),
+    senderSecretHash: hashSecret("secret"),
+    createdAt: new Date().toISOString(),
+    expiresAt: expiryFrom(),
+    language: "ml-IN",
+    mode: "demo",
+    status: "recorded",
+    originalAudio: { file, mimeType: "audio/wav", durationMs: 900 },
+    transcript: null,
+    translation: null,
+    spokenAudio: null,
+    spokenSource: null,
+    reply: null,
   });
   return id;
 }
@@ -117,13 +107,10 @@ describe("message pipeline", () => {
   it("translates a reply to English and keeps the summary tied to the reply", async () => {
     const id = await seedMessage();
     await processOutbound(id, { live: false });
-    await mutateStore((store) => {
-      const message = store.messages.find((item) => item.id === id);
-      if (message) message.status = "shared";
-    });
+    await updateMessage(id, { status: "shared" });
 
     const replyFile = `${id}-reply.wav`;
-    await saveAudioFile(replyFile, silentWav(800));
+    await saveAudioFile(replyFile, silentWav(800), "audio/wav", "production");
     const updated = await processReply(
       id,
       { file: replyFile, mimeType: "audio/wav", durationMs: 800 },

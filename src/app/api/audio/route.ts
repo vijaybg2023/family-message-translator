@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { errorResponse, jsonError, senderSecret } from "@/lib/http";
 import { findById, findByShareToken, readAudioFile, secretsMatch } from "@/lib/store";
+import { requireViewer } from "@/lib/viewer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
+    const viewer = await requireViewer(request);
+    if (!viewer.ok) return viewer.response;
+
     const url = new URL(request.url);
     const messageId = url.searchParams.get("messageId");
     const shareToken = url.searchParams.get("token");
@@ -16,9 +20,9 @@ export async function GET(request: Request) {
     }
 
     const message = messageId
-      ? await findById(messageId)
+      ? await findById(messageId, viewer.stage)
       : shareToken
-        ? await findByShareToken(shareToken)
+        ? await findByShareToken(shareToken, viewer.stage)
         : undefined;
     if (!message) return jsonError("Audio not found.", 404);
 

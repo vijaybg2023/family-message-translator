@@ -7,23 +7,29 @@ import { allowCreate } from "@/lib/limits";
 import { processReply } from "@/lib/pipeline";
 import { findByShareToken, newToken, saveAudioFile } from "@/lib/store";
 import { relativeView } from "@/lib/views";
+import { requireViewer } from "@/lib/viewer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(request: Request, context: { params: Promise<{ token: string }> }) {
   try {
+    const viewer = await requireViewer(request);
+    if (!viewer.ok) return viewer.response;
     const { token } = await context.params;
-    const message = await findByShareToken(token);
+    const message = await findByShareToken(token, viewer.stage);
     if (!message || message.status !== "shared") {
       return jsonError("This link is not available.", 404);
     }
     if (message.reply) {
-      return NextResponse.json(relativeView(message));
+      return NextResponse.json(relativeView(message), {
+        headers: { "Cache-Control": "private, no-store" },
+      });
     }
 
     const live = isLiveMode();
-    if (!allowCreate(clientIp(request), live)) {
+    if (!(await allowCreate(clientIp(request), live, viewer.stage))) {
       return jsonError("Too many messages for now. Please wait and try again.", 429);
     }
 
@@ -52,14 +58,16 @@ export async function POST(request: Request, context: { params: Promise<{ token:
     assertUploadSize(bytes);
     const durationMs = await assertDuration(bytes, mimeType, claimedMs);
     const replyFile = `${message.id}-reply-${newToken().slice(0, 8)}.${extensionForMime(mimeType)}`;
-    await saveAudioFile(replyFile, bytes);
+    await saveAudioFile(replyFile, bytes, mimeType, viewer.stage);
 
     const updated = await processReply(message.id, {
       file: replyFile,
       mimeType,
       durationMs,
     });
-    return NextResponse.json(relativeView(updated));
+    return NextResponse.json(relativeView(updated), {
+      headers: { "Cache-Control": "private, no-store" },
+    });
   } catch (error) {
     return errorResponse(error);
   }

@@ -23,6 +23,14 @@ type RelativeMessage = {
     listenFirst: string;
     privacy: string;
     recordingLimit: string;
+    stepListen: string;
+    stepRecord: string;
+    stepSend: string;
+    nextListen: string;
+    nextRecord: string;
+    nextSend: string;
+    demoSample: string;
+    demoSampleHint: string;
   };
   translation: string | null;
   replyReceived: boolean;
@@ -101,6 +109,7 @@ export default function RelativePage() {
   }
 
   const copy = message.copy;
+  const nextStep = !heard ? copy.nextListen : draft ? copy.nextSend : copy.nextRecord;
 
   return (
     <main lang={message.language}>
@@ -115,34 +124,51 @@ export default function RelativePage() {
           {message.translation}
         </p>
       ) : null}
-      <button type="button" className="big" onClick={play}>
-        {playing ? copy.playing : copy.play}
-      </button>
-      {message.demo ? <p className="muted small">Demo playback uses this device&apos;s voice. It is not Bulbul.</p> : null}
 
       {message.replyReceived ? (
         <p className="banner live">{copy.sent}</p>
       ) : (
-        <section className="card">
-          {!heard ? <p className="muted">{copy.listenFirst}</p> : null}
-          <Recorder
-            recordLabel={copy.record}
-            stopLabel={copy.stop}
-            disabled={busy}
-            onRecorded={(blob, durationMs) => setDraft({ blob, durationMs })}
-            limitHint={copy.recordingLimit}
-          />
-          {draft ? (
-            <button type="button" className="big" disabled={busy} onClick={() => sendReply(draft.blob, draft.durationMs, false)}>
-              {busy ? copy.sending : copy.send}
-            </button>
+        <>
+          <ul className="steps">
+            <li className={!heard ? "current" : "done"}>{copy.stepListen}</li>
+            <li className={heard && !draft ? "current" : draft ? "done" : ""}>{copy.stepRecord}</li>
+            <li className={draft ? "current" : ""}>{copy.stepSend}</li>
+          </ul>
+          <p className="next-step" role="status">
+            {nextStep}
+          </p>
+
+          <button type="button" className="big" onClick={play}>
+            {playing ? copy.playing : copy.play}
+          </button>
+          {message.demo ? <p className="muted small">Demo playback uses this device&apos;s voice. It is not Bulbul.</p> : null}
+
+          {heard ? (
+            <section className="card">
+              {!draft ? (
+                <Recorder
+                  recordLabel={copy.record}
+                  stopLabel={copy.stop}
+                  disabled={busy}
+                  onRecorded={(blob, durationMs) => setDraft({ blob, durationMs })}
+                  limitHint={copy.recordingLimit}
+                />
+              ) : (
+                <button type="button" className="big" disabled={busy} onClick={() => sendReply(draft.blob, draft.durationMs, false)}>
+                  {busy ? copy.sending : copy.send}
+                </button>
+              )}
+              {message.demo && !draft ? (
+                <>
+                  <button type="button" className="secondary" disabled={busy} onClick={() => sendReply(null, 1500, true)}>
+                    {copy.demoSample}
+                  </button>
+                  <p className="muted small">{copy.demoSampleHint}</p>
+                </>
+              ) : null}
+            </section>
           ) : null}
-          {message.demo && !draft ? (
-            <button type="button" className="secondary" disabled={busy} onClick={() => sendReply(null, 1500, true)}>
-              {copy.send}
-            </button>
-          ) : null}
-        </section>
+        </>
       )}
       <p className="muted small">{copy.privacy}</p>
       {error ? <p role="alert">{error}</p> : null}
