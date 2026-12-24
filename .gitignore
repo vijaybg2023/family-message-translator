@@ -13,6 +13,7 @@ out/
 # local message store and recordings
 data/*
 !data/.gitkeep
+.pglite/
 
 # logs and coverage
 npm-debug.log*

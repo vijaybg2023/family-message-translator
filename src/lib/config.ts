@@ -18,7 +18,3 @@ export function readSarvamApiKey(): string | undefined {
 export function isLiveMode(): boolean {
   return Boolean(readSarvamApiKey());
 }
-
-export function dataDir(): string {
-  return process.env.DATA_DIR?.trim() || "data";
-}
