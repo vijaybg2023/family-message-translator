@@ -9,20 +9,24 @@ import {
   expiryFrom,
   findByClientMessageId,
   hashSecret,
-  mutateStore,
+  insertMessage,
   newToken,
   saveAudioFile,
   type MessageRecord,
 } from "@/lib/store";
 import { senderView } from "@/lib/views";
+import { requireViewer } from "@/lib/viewer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const viewer = await requireViewer(request);
+    if (!viewer.ok) return viewer.response;
+
     const live = isLiveMode();
-    if (!allowCreate(clientIp(request), live)) {
+    if (!(await allowCreate(clientIp(request), live, viewer.stage))) {
       return jsonError("Too many messages for now. Please wait and try again.", 429);
     }
 
@@ -35,7 +39,7 @@ export async function POST(request: Request) {
       return jsonError("Missing message id.", 400);
     }
 
-    const existing = await findByClientMessageId(clientMessageId);
+    const existing = await findByClientMessageId(clientMessageId, viewer.stage);
     if (existing) {
       return jsonError("This recording was already uploaded.", 409);
     }
@@ -66,11 +70,12 @@ export async function POST(request: Request) {
     const senderSecret = newToken();
     const shareToken = newToken();
     const originalFile = `${id}-original.${extensionForMime(mimeType)}`;
-    await saveAudioFile(originalFile, bytes);
+    await saveAudioFile(originalFile, bytes, mimeType, viewer.stage);
 
     const now = new Date();
     const record: MessageRecord = {
       id,
+      stage: viewer.stage,
       clientMessageId,
       shareToken,
       senderSecretHash: hashSecret(senderSecret),
@@ -87,14 +92,15 @@ export async function POST(request: Request) {
       reply: null,
     };
 
-    await mutateStore((store) => {
-      store.messages.push(record);
-    });
+    await insertMessage(record);
 
-    return NextResponse.json({
-      ...senderView(record),
-      senderSecret,
-    });
+    return NextResponse.json(
+      {
+        ...senderView(record),
+        senderSecret,
+      },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (error) {
     return errorResponse(error);
   }

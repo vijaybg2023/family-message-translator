@@ -14,10 +14,11 @@ import {
   type SarvamClient,
 } from "./sarvam";
 import {
+  claimProcessing,
   findById,
-  mutateStore,
   readAudioFile,
   saveAudioFile,
+  updateMessage,
   type MessageRecord,
 } from "./store";
 
@@ -83,23 +84,11 @@ async function processOutboundOnce(id: string, deps: PipelineDeps): Promise<Mess
   if (!existing) throw new Error("Message not found");
   if (existing.status === "ready" || existing.status === "shared") return existing;
 
-  const claimed = await mutateStore((store) => {
-    const message = store.messages.find((item) => item.id === id);
-    if (!message) throw new Error("Message not found");
-    if (message.status === "ready" || message.status === "shared") return message;
-    if (message.status === "processing") return message;
-    message.status = "processing";
-    return message;
-  });
+  const claimed = await claimProcessing(id);
 
   if (claimed.status === "ready" || claimed.status === "shared") return claimed;
   if (claimed.status === "processing" && claimed.transcript && claimed.translation && claimed.spokenAudio) {
-    return mutateStore((store) => {
-      const message = store.messages.find((item) => item.id === id);
-      if (!message) throw new Error("Message not found");
-      message.status = "ready";
-      return message;
-    });
+    return updateMessage(id, { status: "ready" });
   }
 
   try {
@@ -134,27 +123,22 @@ async function processOutboundOnce(id: string, deps: PipelineDeps): Promise<Mess
     }
 
     const spokenFile = `${claimed.id}-spoken.${mimeType === "audio/wav" ? "wav" : "mp3"}`;
-    await saveAudioFile(spokenFile, spoken);
+    await saveAudioFile(spokenFile, spoken, mimeType, claimed.stage);
 
-    return mutateStore((store) => {
-      const message = store.messages.find((item) => item.id === id);
-      if (!message) throw new Error("Message not found");
-      message.transcript = transcript;
-      message.translation = translation;
-      message.spokenAudio = {
+    return updateMessage(id, {
+      transcript,
+      translation,
+      spokenAudio: {
         file: spokenFile,
         mimeType,
         durationMs: null,
-      };
-      message.spokenSource = spokenSource;
-      message.status = "ready";
-      return message;
+      },
+      spokenSource,
+      status: "ready",
     });
   } catch (error) {
-    await mutateStore((store) => {
-      const message = store.messages.find((item) => item.id === id);
-      if (message && message.status === "processing") message.status = "recorded";
-    });
+    const current = await findById(id);
+    if (current?.status === "processing") await updateMessage(id, { status: "recorded" });
     throw error;
   }
 }
@@ -226,12 +210,12 @@ async function processReplyOnce(
     }
   }
 
-  return mutateStore((store) => {
-    const message = store.messages.find((item) => item.id === id);
-    if (!message) throw new Error("Message not found");
-    if (message.reply) return message;
-    message.reply = {
-      id: `${message.id}-reply`,
+  const latest = await findById(id);
+  if (!latest) throw new Error("Message not found");
+  if (latest.reply) return latest;
+  return updateMessage(id, {
+    reply: {
+      id: `${latest.id}-reply`,
       createdAt: new Date().toISOString(),
       originalAudio: replyAudio,
       transcript,
@@ -240,7 +224,6 @@ async function processReplyOnce(
       questions,
       summaryNote,
       source,
-    };
-    return message;
+    },
   });
 }
