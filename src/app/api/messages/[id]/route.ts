@@ -2,14 +2,13 @@ import { NextResponse } from "next/server";
 import { errorResponse, jsonError, senderSecret } from "@/lib/http";
 import { deleteMessage, findById, secretsMatch } from "@/lib/store";
 import { senderView } from "@/lib/views";
-import { requireViewer } from "@/lib/viewer";
+import { optionalViewer } from "@/lib/viewer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 async function loadOwned(id: string, request: Request) {
-  const viewer = await requireViewer(request);
-  if (!viewer.ok) return { error: viewer.response };
+  const viewer = await optionalViewer(request);
   const message = await findById(id, viewer.stage);
   if (!message) return { error: jsonError("Message not found", 404) };
   const secret = senderSecret(request);

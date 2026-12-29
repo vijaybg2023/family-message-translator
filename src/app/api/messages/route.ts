@@ -15,15 +15,14 @@ import {
   type MessageRecord,
 } from "@/lib/store";
 import { senderView } from "@/lib/views";
-import { requireViewer } from "@/lib/viewer";
+import { optionalViewer } from "@/lib/viewer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
-    const viewer = await requireViewer(request);
-    if (!viewer.ok) return viewer.response;
+    const viewer = await optionalViewer(request);
 
     const live = isLiveMode();
     if (!(await allowCreate(clientIp(request), live, viewer.stage))) {

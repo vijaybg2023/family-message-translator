@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
 import { errorResponse, jsonError, senderSecret } from "@/lib/http";
 import { findById, findByShareToken, readAudioFile, secretsMatch } from "@/lib/store";
-import { requireViewer } from "@/lib/viewer";
+import { optionalViewer } from "@/lib/viewer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
-    const viewer = await requireViewer(request);
-    if (!viewer.ok) return viewer.response;
+    const viewer = await optionalViewer(request);
 
     const url = new URL(request.url);
     const messageId = url.searchParams.get("messageId");

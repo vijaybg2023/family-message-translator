@@ -9,7 +9,7 @@ This project is an entry for the Sarvam AI Year-End Hackathon track "Call Family
 - The sender is most comfortable speaking English and wants the message to sound natural, not like a formal notice.
 - The relative is most comfortable in an Indian language and should not need an account, a password, or technical steps. Their screen has one large play button and one large reply button, labelled in their language.
 
-A private hosted preview still requires a Grok Bot sign-in, so a relative cannot open a share link until a later public version.
+A public hosted app lets a relative open a share link with no account. The sender phone keeps a separate secret for reading replies and deleting the message.
 
 ## What it does
 
@@ -126,7 +126,7 @@ Microphone access needs a secure context: `localhost` or HTTPS. iPhone Safari us
 
 ## Owner self-test
 
-Open `/self-test` after signing in. The first signed-in person becomes the owner for that preview or production stage. The check uses short clips for English to Malayalam, then a Malayalam reply back to English with a summary. Each Sarvam product shows pass, fail, or skipped, plus the error text. The API key is never returned or logged. In demo mode the check explains that live calls need the key, and it does not pretend the products passed.
+Open `/self-test` after signing in. The first signed-in person becomes the owner for that preview or production stage. The check uses short clips for English to Malayalam, then a Malayalam reply back to English with a summary. Each Sarvam product shows pass, fail, or skipped, plus the error text. The API key is never returned or logged. In demo mode the check explains that live calls need the key, and it does not pretend the products passed. A public app does not receive a signed-in Grok Bot viewer, so this owner check cannot run from a normal browser while the app is public.
 
 ## Tests
 

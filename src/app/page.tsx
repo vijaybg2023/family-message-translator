@@ -243,7 +243,7 @@ export default function SenderPage() {
             </button>
           ) : (
             <>
-              <p>Share this hard-to-guess link. On this private preview, a sign-in is still required, so a relative cannot open it yet.</p>
+              <p>Share this hard-to-guess link. Your relative can open it without an account.</p>
               <p className="linkbox">{shareUrl}</p>
               <button
                 type="button"
