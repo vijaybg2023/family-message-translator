@@ -2,15 +2,14 @@ import { NextResponse } from "next/server";
 import { errorResponse, jsonError, senderSecret } from "@/lib/http";
 import { findById, secretsMatch, updateMessage } from "@/lib/store";
 import { senderView } from "@/lib/views";
-import { requireViewer } from "@/lib/viewer";
+import { optionalViewer } from "@/lib/viewer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const viewer = await requireViewer(request);
-    if (!viewer.ok) return viewer.response;
+    const viewer = await optionalViewer(request);
     const { id } = await context.params;
     const message = await findById(id, viewer.stage);
     const secret = senderSecret(request);

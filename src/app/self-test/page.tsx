@@ -26,7 +26,13 @@ export default function SelfTestPage() {
     fetch("/api/self-test")
       .then(async (response) => {
         const body = await response.json();
-        if (!response.ok) throw new Error(body.error || "Could not read the last check.");
+        if (!response.ok) {
+          throw new Error(
+            body.error === "unauthorized"
+              ? "This owner check needs a signed-in Grok Bot viewer. A public app does not send that sign-in, so the check cannot run here."
+              : body.error || "Could not read the last check.",
+          );
+        }
         if (body.result) setResult(body.result);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Could not read the last check."));
@@ -38,7 +44,13 @@ export default function SelfTestPage() {
     try {
       const response = await fetch("/api/self-test", { method: "POST" });
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error || "Could not run the check.");
+      if (!response.ok) {
+        throw new Error(
+          body.error === "unauthorized"
+            ? "This owner check needs a signed-in Grok Bot viewer. A public app does not send that sign-in, so the check cannot run here."
+            : body.error || "Could not run the check.",
+        );
+      }
       setResult(body);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not run the check.");
@@ -51,7 +63,7 @@ export default function SelfTestPage() {
     <main>
       <h1>Live path check</h1>
       <p className="muted">
-        This owner-only check uses a few very short clips. It shows pass or fail for each Sarvam product. The API key is never shown.
+        This owner-only check uses a few very short clips. It shows pass or fail for each Sarvam product. The API key is never shown. On a public app, Grok Bot does not send a signed-in viewer, so this check cannot run from a normal browser.
       </p>
       <button type="button" onClick={run} disabled={busy}>
         {busy ? "Checking…" : "Run the check"}
